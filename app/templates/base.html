@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Property Defect Desk{% endblock %}</title>
+  <link rel="stylesheet" href="/static/pico.min.css">
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23292d32'/><path d='M8 15h16v12H8z' fill='%23d9d5cc'/><path d='M4 16 16 5l12 11z' fill='%23b09950'/><path d='M14 20h4v7h-4z' fill='%23292d32'/></svg>">
+</head>
+<body>
+  <header class="topbar">
+    <nav class="container">
+      <ul>
+        <li><a href="/"><strong>Property Defect Desk</strong></a></li>
+        <li><small>Portfolio as of {{ reference_date | day }}</small></li>
+      </ul>
+      {% set path = request.url.path %}
+      <ul>
+        <li><a href="/worklist"{% if path.startswith("/worklist") %} aria-current="page"{% endif %}>Worklist</a></li>
+        <li><a href="/reports/new"{% if path.startswith("/reports") %} aria-current="page"{% endif %}>Report a defect</a></li>
+        <li><a href="/properties"{% if path.startswith("/properties") %} aria-current="page"{% endif %}>Properties</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main class="container {% block main_class %}{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

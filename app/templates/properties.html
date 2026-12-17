@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Properties – Property Defect Desk{% endblock %}
+{% block content %}
+<h1>Properties</h1>
+<p>All figures are for {{ reference_date | day }}. Base rent is per month, without service charges and heating.</p>
+<div class="overflow-auto">
+<table>
+  <thead>
+    <tr>
+      <th>Owner</th><th>No.</th><th>Property</th><th>City</th>
+      <th class="number">Units</th><th class="number">Let</th><th class="number">Vacant</th>
+      <th class="number">Base rent</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in properties %}
+    <tr>
+      <td>{{ p.owner_code }}</td>
+      <td>{{ p.property_no }}</td>
+      <td><a href="/properties/{{ p.owner_code }}/{{ p.property_no }}">{{ p.name }}</a></td>
+      <td>{{ p.city }}</td>
+      <td class="number">{{ p.units }}</td>
+      <td class="number">{{ p.let_units }}</td>
+      <td class="number">{{ p.vacant_units }}</td>
+      <td class="number">{{ p.base_rent_total | euro }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <th colspan="4">Total: {{ total.properties }} properties</th>
+      <th class="number">{{ total.units }}</th>
+      <th class="number">{{ total.let_units }}</th>
+      <th class="number">{{ total.vacant_units }}</th>
+      <th class="number">{{ total.base_rent_total | euro }}</th>
+    </tr>
+  </tfoot>
+</table>
+</div>
+{% endblock %}

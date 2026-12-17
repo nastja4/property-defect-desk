@@ -1,0 +1,99 @@
+/* Small additions to Pico CSS (pico.min.css, MIT licence, unchanged copy). */
+/* "Modern Bauhaus" palette: charcoal for the top bar and the selected filter, slate blue for
+   everything you can click, ochre only as an accent on charcoal (too pale for text on a light page).
+   Bright red and yellow are reserved for the urgency labels. */
+:root {
+  --charcoal: #292d32; --ochre: #b09950; --slate: #617389; --stone: #d9d5cc; --paper: #f8f7f4;
+  --accent: var(--slate); --accent-dark: #4b5b6e;
+}
+:root[data-theme=light] {   /* ":root" is needed to outrank Pico */
+  --pico-background-color: var(--paper);
+  --pico-color: var(--charcoal);
+  --pico-h1-color: var(--charcoal);
+  --pico-h2-color: var(--charcoal);
+  --pico-muted-color: #5f6368;
+  --pico-muted-border-color: var(--stone);
+  --pico-form-element-background-color: #fff;
+  --pico-form-element-border-color: #bdb8ad;
+  --pico-form-element-active-border-color: var(--slate);
+  --pico-form-element-focus-color: var(--slate);
+  --pico-primary-focus: rgba(97, 115, 137, .45);
+  --pico-primary-underline: rgba(97, 115, 137, .6);
+  --pico-primary-hover-underline: var(--accent-dark);
+}
+
+.topbar { background: var(--charcoal); border-bottom: 5px solid var(--ochre); }
+.topbar nav { flex-wrap: wrap; }
+.topbar nav li { padding-block: .6rem; }
+.topbar a, .topbar strong { color: #fff; }
+.topbar small { color: var(--stone); }
+.topbar a[aria-current=page] { background: var(--ochre); color: var(--charcoal); font-weight: 600; border-radius: 999px; padding: .3rem .9rem; }
+
+a:not([role=button]) { --pico-primary: var(--accent); }
+button, [type=submit], [role=button] {
+  --pico-primary-background: var(--accent);
+  --pico-primary-border: var(--accent);
+  --pico-primary-hover-background: var(--accent-dark);
+  --pico-primary-hover-border: var(--accent-dark);
+  --pico-primary: var(--accent);
+  --pico-primary-hover: var(--accent-dark);
+}
+button.narrow { width: auto; }   /* Pico makes submit buttons full width */
+.number { text-align: right; white-space: nowrap; }
+.error { border-left: 4px solid #c8141e; color: #c8141e; }
+blockquote { white-space: pre-line; }
+
+form > small { display: block; margin-bottom: 1rem; }
+
+/* Urgency labels */
+.label { display: inline-block; padding: .05rem .6rem .15rem; border-radius: .3rem; font-size: .8rem; font-weight: 600; white-space: nowrap; border: 1px solid transparent; }
+.label-emergency { background: #c8141e; color: #fff; }
+.label-urgent { background: #f6c453; color: #222; }
+.label-routine { background: var(--stone); color: #222; }
+.label-unsorted { border: 1px dashed var(--slate); color: var(--accent-dark); }
+
+/* Worklist */
+main.wide { max-width: 1400px; padding-inline: 1.5rem; }
+.filters, .worklist { --pico-form-element-spacing-vertical: .3rem; --pico-form-element-spacing-horizontal: .6rem; font-size: .9rem; }
+.filters { margin-bottom: 1rem; }
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.2rem; margin-bottom: .6rem; }
+.group { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+.group label, .group .caption { margin: 0; font-size: .8rem; font-weight: 600; }
+.group select { width: auto; max-width: 15rem; margin: 0; font-size: .85rem; }
+.group button, .group [role=button] { width: auto; margin: 0; padding: .25rem .85rem; font-size: .8rem; }
+/* Filters are oval, urgency labels stay rectangular: you can see what is clickable. */
+.group select, .group button, .group [role=button] { border-radius: 999px; }
+.group select { padding-left: 1rem; }
+.group [role=button][aria-current=true] { --pico-background-color: var(--charcoal); --pico-border-color: var(--charcoal); }
+.worklist td, .worklist th { vertical-align: top; padding-inline: .6rem; }
+.worklist .col-report { min-width: 16rem; }
+.worklist .col-decision { width: 11rem; }
+.worklist .col-status { width: 13rem; }
+.worklist small { display: block; color: var(--pico-muted-color); }
+.worklist form { margin: 0; }
+.worklist button, .worklist select, .worklist textarea { font-size: .85rem; width: auto; margin: 0 0 .4rem; }
+.worklist textarea { width: 100%; min-width: 10rem; display: block; }
+.worklist .col-decision select { max-width: 10rem; }
+.worklist details { margin: .2rem 0 0; padding: 0; border: 0; }
+.worklist summary { color: var(--accent); width: fit-content; }
+.worklist summary::after { float: none; display: inline-block; margin-left: .4rem; vertical-align: middle; }
+.worklist details summary[role=button] { width: fit-content; font-size: .85rem; padding: .3rem .7rem; }
+.worklist details[open] > summary { margin-bottom: .5rem; }
+.worklist .description { white-space: pre-line; }
+.note { border-left: 3px solid var(--accent); padding-left: .5rem; margin: .3rem 0; white-space: pre-line; font-size: .85rem; }
+.message { padding: .6rem 1rem; margin: 0 0 1rem; }
+.message form { display: inline; }
+.message button { font-size: .85rem; margin: 0 0 0 .6rem; padding: .2rem .6rem; width: auto; }
+tr:target td { background: #efe9d6; }
+
+/* Centre the letters themselves in buttons and labels. Normally the browser centres the line box,
+   and the text then sits too low in some fonts, for example Segoe UI on Windows.
+   Trimmed text needs more padding to keep the usual height. Older browsers skip this block. */
+@supports (text-box: trim-both cap alphabetic) {
+  .label, .group [role=button], .worklist button, .worklist details summary[role=button],
+  .message button, form > button.narrow { text-box: trim-both cap alphabetic; }
+  .label { padding-block: .39rem .45rem; }                  /* lowercase words: slightly higher */
+  .group [role=button] { padding-block: .55rem .61rem; }
+  form > button.narrow { padding-block: 1.1rem; }
+  .message button, .worklist form > button.narrow, .worklist details summary[role=button] { padding-block: .64rem; }
+}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "_label.html" as label %}
+{% block title %}Report {{ report.id }} – Property Defect Desk{% endblock %}
+{% block content %}
+<h1>Report {{ report.id }} is saved</h1>
+<p>{{ report.property_name or "Property" }} ({{ report.owner_code }}/{{ report.property_no }}), unit {{ report.unit_no }}</p>
+<blockquote>{{ report.description }}</blockquote>
+{% if report.photo_file %}<p><a href="/reports/{{ report.id }}/photo">Photo</a></p>{% endif %}
+<article>
+  <p>
+    Urgency: {{ label.urgency(report.proposed_urgency) }}<br>
+    Trade: {{ report.proposed_trade or "–" }}
+  </p>
+  {% if report.ai_reason %}<p>AI: {{ report.ai_reason }}</p>{% endif %}
+  {% if report.safety_keyword %}
+  <p>Safety rule: the text mentions “{{ report.safety_keyword }}”, so this is treated as an emergency.</p>
+  {% endif %}
+  {% set questions = report.ai_questions | json_list %}
+  {% if questions %}
+  <p>Open questions:</p>
+  <ul>{% for q in questions %}<li>{{ q }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if report.ai_status != "ok" %}<p>The AI gave no usable answer. The property managers will sort this report themselves.</p>{% endif %}
+</article>
+<p><a href="/reports/new">Report another defect</a> · <a href="/worklist">Go to the worklist</a></p>
+{% endblock %}

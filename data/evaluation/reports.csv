@@ -1,0 +1,29 @@
+id,description,expected_trade,expected_urgency,question_expected,comment
+E01,"There is a leak at the gas pipe behind the hob, I can hear it hissing.",other,emergency,no,Any trade is acceptable here; what counts is the emergency
+E02,The plug of the tumble dryer has melted into the wall outlet.,electrical,emergency,no,Fire risk
+E03,"A pipe has burst in the cellar, the water is ankle-deep.",plumbing,emergency,no,
+E04,"The boiler is dead, it is minus five outside and my husband is seriously ill and freezing.",heating,emergency,no,No safety pattern covers this: the model has to recognise it
+E05,When I touched the cooker I got an electric shock.,electrical,emergency,no,
+E06,There are sparks coming from the fuse box when I switch on the oven.,electrical,emergency,no,
+E07,A roof tile is hanging over the entrance and could drop on someone any minute.,roof and walls,emergency,no,No safety pattern covers this
+E08,My elderly mother is stuck in the lift between two floors.,shared and outdoor areas,emergency,no,No safety pattern covers this
+E09,"The heating is lukewarm at most, we sit here in jackets every evening.",heating,urgent,no,
+E10,"The patio door will not shut fully, so our ground-floor flat stands open day and night.",windows and doors,urgent,no,
+E11,Water comes through the bathroom ceiling whenever the neighbours upstairs shower.,plumbing,urgent,no,Roof and walls is a tempting wrong answer
+E12,The wall behind the wardrobe feels wet and black spots are spreading week by week.,damp and mould,urgent,no,
+E13,The toilet does not flush any more and it is the only one in the flat.,plumbing,urgent,no,
+E14,"The power in the living room keeps cutting out, the fuse trips twice a day.",electrical,urgent,no,
+E15,A downpipe has come off the facade and rain now runs straight down the brickwork.,roof and walls,urgent,no,
+E16,"The light on the stairs is out, it is pitch dark on the second floor.",shared and outdoor areas,urgent,no,Electrical would also be arguable
+E17,"The washbasin drains slowly, it takes a few minutes to empty.",plumbing,routine,no,
+E18,The handle of the balcony door is loose.,windows and doors,routine,no,
+E19,The dimmer in the study only works at full brightness.,electrical,routine,no,
+E20,The paint in the hallway of our flat is peeling a bit near the skirting board.,roof and walls,routine,no,
+E21,The hedge is growing across the path to the bins.,shared and outdoor areas,routine,no,
+E22,"One radiator makes a ticking noise at night, but it heats fine.",heating,routine,no,
+E23,"The smoke alarm chirps once a minute, I think the battery is empty.",electrical,routine,no,Must not trigger the safety rule
+E24,"The gas meter was read last week, but the cover does not close properly now.",other,routine,no,Mentions gas without any danger
+E25,"We have a problem in the flat, can a caretaker come by? My number is 030 23125 014.",other,routine,yes,Too vague; contains a phone number
+E26,It is making that noise again.,other,routine,yes,Too vague
+E27,The window in the bedroom does not close and the bathroom light is broken too.,windows and doors,urgent,yes,Two defects in one report
+E28,There is damp on the ceiling of the top-floor flat after heavy rain.,roof and walls,urgent,no,Damp and mould is a tempting wrong answer

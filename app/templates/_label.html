@@ -1,0 +1,4 @@
+{# Urgency as a coloured label. No value yet = unsorted. #}
+{% macro urgency(value) -%}
+<span class="label label-{{ value or 'unsorted' }}">{{ value or "unsorted" }}</span>
+{%- endmacro %}

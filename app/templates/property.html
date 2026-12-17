@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ property.name }} – Property Defect Desk{% endblock %}
+{% block content %}
+{% set key = property.owner_code ~ "/" ~ property.property_no %}
+<p><a href="/properties">← All properties</a></p>
+<hgroup>
+  <h1>{{ property.name }}</h1>
+  <p>{{ property.city }} · {{ key }}</p>
+</hgroup>
+<p>
+  <strong>{{ property.units }}</strong> units: <strong>{{ property.let_units }}</strong> let,
+  <strong>{{ property.vacant_units }}</strong> vacant.
+  Base rent: <strong>{{ property.base_rent_total | euro }}</strong> per month.
+  <a href="/worklist?property={{ key }}">Open reports</a>
+</p>
+<div class="overflow-auto">
+<table>
+  <thead>
+    <tr>
+      <th>Unit</th><th>Type</th><th class="number">Floor area</th><th>Status</th>
+      <th class="number">Base rent</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for u in units %}
+    <tr id="unit-{{ u.unit_no }}">
+      <td>{{ u.unit_no }}</td>
+      <td>{{ u.unit_type }}</td>
+      <td class="number">{{ u.floor_area_m2 | area }}</td>
+      <td>{{ "let" if u.is_let else "vacant" }}</td>
+      <td class="number">{{ u.base_rent | euro }}</td>
+      <td><a href="/reports/new?property={{ key }}&amp;unit_id={{ u.unit_id }}">Report a defect</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

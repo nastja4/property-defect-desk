@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Report a defect – Property Defect Desk{% endblock %}
+{% block content %}
+<h1>Report a defect</h1>
+{% if errors %}
+<article class="error" role="alert">
+  {% for e in errors %}<p>{{ e }}</p>{% endfor %}
+</article>
+{% endif %}
+
+<form method="get" action="/reports/new">
+  <label for="property">Property</label>
+  <select id="property" name="property" required onchange="this.form.submit()">
+    <option value="">Please choose</option>
+    {% for p in properties %}
+    {% set key = p.owner_code ~ "/" ~ p.property_no %}
+    <option value="{{ key }}"{% if chosen and p.owner_code == chosen.owner_code and p.property_no == chosen.property_no %} selected{% endif %}>{{ p.name }}, {{ p.city }} ({{ key }})</option>
+    {% endfor %}
+  </select>
+  <noscript><button type="submit" class="narrow">Continue</button></noscript>
+</form>
+
+{% if chosen %}
+<form id="report-form" method="post" action="/reports" enctype="multipart/form-data">
+  <input type="hidden" name="property" value="{{ chosen.owner_code }}/{{ chosen.property_no }}">
+  <label for="unit_id">Unit</label>
+  <select id="unit_id" name="unit_id" required>
+    <option value="">Please choose</option>
+    {% for u in units %}
+    <option value="{{ u.unit_id }}"{% if u.unit_id == unit_id %} selected{% endif %}>{{ u.unit_no }} – {{ u.unit_type }}{% if u.floor_area_m2 %}, {{ u.floor_area_m2 | area }}{% endif %}</option>
+    {% endfor %}
+  </select>
+  <label for="description">What is wrong?
+    <textarea id="description" name="description" rows="5" required maxlength="{{ max_description }}" aria-describedby="description-help">{{ description }}</textarea>
+  </label>
+  <small id="description-help">Where is it, since when, and is it getting worse? Please leave out names and phone numbers if you can.</small>
+  <label for="photo">Photo (optional: JPEG, PNG or WebP, at most 5 MB)</label>
+  <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp">
+  <button type="submit" class="narrow">Send report</button>
+  <p><small>Sorting can take up to a minute. The report is saved even if the AI does not answer.</small></p>
+</form>
+<script>
+  const form = document.getElementById("report-form");
+  const button = form.querySelector("[type=submit]");
+  form.addEventListener("submit", () => { button.disabled = true; button.setAttribute("aria-busy", "true"); button.textContent = "Sorting the report"; });
+  // The browser may show a cached page after "back": make the button usable again.
+  window.addEventListener("pageshow", () => { button.disabled = false; button.removeAttribute("aria-busy"); button.textContent = "Send report"; });
+</script>
+{% endif %}
+{% endblock %}

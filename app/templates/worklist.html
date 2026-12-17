@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% import "_label.html" as label %}
+{% block title %}Worklist – Property Defect Desk{% endblock %}
+{% block main_class %}wide{% endblock %}
+
+{# Carries the current filter through every action #}
+{% macro filter_fields() %}
+<input type="hidden" name="f_property" value="{{ filter_property }}">
+<input type="hidden" name="f_urgency" value="{{ filter.urgency or '' }}">
+<input type="hidden" name="f_trade" value="{{ filter.trade or '' }}">
+<input type="hidden" name="f_status" value="{{ filter.status }}">
+{% endmacro %}
+
+{% macro classify_form(r, button) %}
+<form method="post" action="/worklist/{{ r.id }}/classify">
+  {{ filter_fields() }}
+  <select name="trade" required aria-label="Trade">
+    <option value="">Trade</option>
+    {% for t in trades %}<option value="{{ t }}"{% if t == r.trade %} selected{% endif %}>{{ t }}</option>{% endfor %}
+  </select>
+  <select name="urgency" required aria-label="Urgency">
+    <option value="">Urgency</option>
+    {% for u in urgencies %}<option value="{{ u }}"{% if u == r.urgency %} selected{% endif %}>{{ u }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="narrow">{{ button }}</button>
+</form>
+{% endmacro %}
+
+{% macro button_links(caption, buttons) %}
+<span class="group">
+  <span class="caption">{{ caption }}</span>
+  {% for b in buttons %}
+  <a href="{{ b.url }}" role="button"{% if b.active %} aria-current="true"{% else %} class="outline"{% endif %}>{{ b.text }}</a>
+  {% endfor %}
+</span>
+{% endmacro %}
+
+{% block content %}
+<hgroup>
+  <h1>Worklist</h1>
+  <p>The AI suggests, you decide. The most urgent reports are at the top.</p>
+</hgroup>
+
+{% if just_closed %}
+<article class="message" role="status">
+  Report {{ just_closed.id }} is closed.
+  <form method="post" action="/worklist/{{ just_closed.id }}/reopen">
+    {{ filter_fields() }}
+    <button type="submit" class="outline">Reopen</button>
+  </form>
+  {% if just_closed.closing_note %}<p class="note">{{ just_closed.closing_note }}</p>{% endif %}
+</article>
+{% endif %}
+
+<form class="filters" method="get" action="/worklist">
+  <div class="filter-row">
+    <span class="group">
+      <label for="filter-property">Property</label>
+      <select id="filter-property" name="property" onchange="this.form.submit()">
+        <option value="">all</option>
+        {% for p in properties %}
+        {% set key = p.owner_code ~ "/" ~ p.property_no %}
+        <option value="{{ key }}"{% if key == filter_property %} selected{% endif %}>{{ p.name }} ({{ key }})</option>
+        {% endfor %}
+      </select>
+    </span>
+    <span class="group">
+      <label for="filter-trade">Trade</label>
+      <select id="filter-trade" name="trade" onchange="this.form.submit()">
+        <option value="">all</option>
+        {% for t in trades %}<option value="{{ t }}"{% if t == filter.trade %} selected{% endif %}>{{ t }}</option>{% endfor %}
+      </select>
+    </span>
+    {% if filter.urgency %}<input type="hidden" name="urgency" value="{{ filter.urgency }}">{% endif %}
+    {% if filter.status != "open" %}<input type="hidden" name="status" value="{{ filter.status }}">{% endif %}
+    <noscript><button type="submit" class="narrow">Apply</button></noscript>
+  </div>
+  <div class="filter-row">
+    {{ button_links("Urgency", urgency_buttons) }}
+    {{ button_links("Status", status_buttons) }}
+  </div>
+</form>
+
+{% if not reports %}
+<p>No reports match this selection.</p>
+{% else %}
+<div class="overflow-auto">
+<table class="worklist">
+  <thead>
+    <tr><th>Urgency</th><th>Trade</th><th class="col-report">Report</th><th>Unit</th><th>Received</th><th class="col-decision">Decision</th><th class="col-status">Status</th></tr>
+  </thead>
+  <tbody>
+    {% for r in reports %}
+    <tr id="report-{{ r.id }}">
+      <td>
+        {{ label.urgency(r.urgency) }}
+        {% if r.urgency_changed %}<small>suggested: {{ r.proposed_urgency }}</small>{% endif %}
+      </td>
+      <td>
+        {{ r.trade or "–" }}
+        {% if r.trade_changed %}<small>suggested: {{ r.proposed_trade }}</small>{% endif %}
+      </td>
+      <td>
+        <span class="description">{{ r.description }}</span>
+        {% if r.ai_reason %}<small>AI: {{ r.ai_reason }}</small>{% endif %}
+        {% if r.safety_keyword %}<small><strong>Safety rule: {{ r.safety_keyword }}</strong></small>{% endif %}
+        {% for q in r.ai_questions | json_list %}<small>Question: {{ q }}</small>{% endfor %}
+        {% if r.photo_file %}<small><a href="/reports/{{ r.id }}/photo">Photo</a></small>{% endif %}
+      </td>
+      <td>
+        <a href="/properties/{{ r.owner_code }}/{{ r.property_no }}#unit-{{ r.unit_no }}">{{ r.unit_no }}</a>
+        <small>{{ r.property_name or "" }} {{ r.owner_code }}/{{ r.property_no }}</small>
+      </td>
+      <td>{{ r.created_at | moment }}</td>
+      <td class="col-decision">
+        {% if r.decision == "pending" and r.ai_status == "ok" %}
+        <form method="post" action="/worklist/{{ r.id }}/accept">
+          {{ filter_fields() }}
+          <button type="submit" class="narrow">Accept</button>
+        </form>
+        {% elif r.decision != "pending" %}
+        <strong>{{ r.decision }}</strong>
+        {% endif %}
+        {% if r.decision == "pending" and r.ai_status != "ok" %}
+        {{ classify_form(r, "Set") }}
+        {% else %}
+        <details><summary>Change</summary>{{ classify_form(r, "Save") }}</details>
+        {% endif %}
+      </td>
+      <td>
+        {% if r.status == "closed" %}
+        <strong>Closed</strong> <small>{{ r.closed_at | moment }}</small>
+        {% if r.closing_note %}<p class="note">{{ r.closing_note }}</p>{% endif %}
+        <form method="post" action="/worklist/{{ r.id }}/reopen">
+          {{ filter_fields() }}
+          <button type="submit" class="narrow outline secondary">Reopen</button>
+        </form>
+        {% else %}
+        {% if r.closing_note %}<small>Earlier note:</small><p class="note">{{ r.closing_note }}</p>{% endif %}
+        <details>
+          <summary role="button" class="outline secondary">Done</summary>
+          <form method="post" action="/worklist/{{ r.id }}/close">
+            {{ filter_fields() }}
+            <label for="note-{{ r.id }}">Note (optional)</label>
+            <textarea id="note-{{ r.id }}" name="note" rows="3" maxlength="{{ max_note }}" placeholder="What was done?">{{ r.closing_note or "" }}</textarea>
+            <button type="submit" class="narrow">Close report</button>
+          </form>
+        </details>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}
