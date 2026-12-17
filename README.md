@@ -8,6 +8,12 @@ The idea behind it: AI can pre-sort a pile of reports, but it must not be the on
 
 ![Worklist](docs/screenshots/worklist.png)
 
+## Demo
+
+![Correcting a suggestion and closing a report with a note](docs/demo.gif)
+
+[Watch the whole demo](docs/demo.mp4) (76 seconds, no sound): from a new report to the AI suggestion, the safety rule, a correction and the closing note. The answers to the three new reports are real answers of the local model `qwen3.5:4b`, replayed for the recording, with the waiting time of about 12 seconds shortened.
+
 ## What it does
 
 - **Report a defect** for a unit, with an optional photo. Only units that exist on the reference date can be chosen.
