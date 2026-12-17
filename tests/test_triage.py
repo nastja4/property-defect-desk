@@ -95,5 +95,11 @@ def test_prompt_names_every_allowed_value():
         assert value.value in triage.PROMPT
 
 
+def test_prompt_explains_every_trade():
+    assert set(triage.TRADE_HINTS) == set(triage.Trade)
+    for trade, hint in triage.TRADE_HINTS.items():
+        assert f"- {trade.value}: {hint}" in triage.PROMPT
+
+
 def test_reason_is_trimmed():
     assert suggestion(reason="  Wet. ").reason == "Wet."

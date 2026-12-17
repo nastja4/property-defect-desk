@@ -65,11 +65,25 @@ class Triage:
         return self.suggestion.urgency if self.suggestion else None
 
 
+# What belongs to each trade. General definitions only: do not copy evaluation examples in here,
+# otherwise the evaluation no longer shows how the model does on new reports.
+TRADE_HINTS = {
+    Trade.PLUMBING: "pipes, taps, drains, toilets and showers, also water that leaks from them into other rooms",
+    Trade.ELECTRICAL: "power, sockets, switches, lights and electrical devices inside a unit",
+    Trade.HEATING: "boiler, radiators and hot water",
+    Trade.WINDOWS_DOORS: "windows, doors, locks, handles and shutters",
+    Trade.ROOF_WALLS: "roof, gutters, facade, plaster and paint, also rain that gets in from outside",
+    Trade.DAMP_MOULD: "mould, or damp that has no clear source",
+    Trade.SHARED_AREAS: "anything in areas used by everyone, such as stairwell, lift, cellar, garden or paths",
+    Trade.OTHER: "gas supply, anything else, or not clear from the report",
+}
+
+
 PROMPT = f"""\
 You sort defect reports from tenants for a property management team.
 
-Choose exactly one trade:
-{", ".join(t.value for t in Trade)}
+Choose exactly one trade. Go by the cause of the defect, not by the damage it leaves:
+{"\n".join(f"- {trade.value}: {hint}" for trade, hint in TRADE_HINTS.items())}
 
 Choose exactly one urgency:
 - emergency: danger to people or major damage if nobody acts within hours, for example a smell

@@ -103,20 +103,24 @@ python -m scripts.evaluate --rules-only   # safety rule alone
 
 The script runs 28 labelled reports through the triage. It compares the model alone with the model plus safety rule, and lists every difference.
 
-Result with `qwen3.5:4b` on 17 December 2026 ([every example](docs/evaluation.md)):
+Results with `qwen3.5:4b` on 17 December 2026. After the first run, I added one line to the prompt for each trade, explaining what belongs to it, and the instruction to go by the cause of a defect and not by the damage.
 
-| Measure | Model alone | With safety rule |
+| Measure | First prompt | With trade explanations |
 |---|---|---|
+| Trade correct | 21 of 28 | 27 of 28 |
+| Urgency correct | 25 of 28 | 26 of 28 |
 | Emergencies found | 8 of 8 | 8 of 8 |
-| Urgency correct | 25 of 28 | 25 of 28 |
-| Trade correct | 21 of 28 | – |
-| Asked a question exactly when expected | 26 of 28 | – |
+| False alarms | 1 of 20 | 0 of 20 |
+| Asked a question exactly when expected | 26 of 28 | 26 of 28 |
 
-- **Emergencies:** the model found all eight. The safety rule alone finds five; the other three (no heating with a seriously ill person at home, a loose roof tile, a person stuck in a lift) have no keyword to match. In this run the rule changed nothing. It is there for the day the model is wrong or does not answer.
-- **Urgency:** one false alarm (a toilet that does not flush), one report rated too high and one too low.
-- **Trade:** the weakest part. Two of the seven differences are debatable, such as a broken stairwell light as "electrical". The clearest pattern is water coming through a ceiling, which the model sorts as "damp and mould" instead of looking for the cause.
+**The new numbers are probably too good.** I wrote the explanations after seeing the mistakes of the first run and measured them on the same 28 reports. A fair test needs new reports that played no part in writing the prompt. I also wrote the examples myself, so they show tendencies, not how the app would do on real reports.
 
-I wrote the examples for this project, and the safety rule was written together with them. 28 reports show tendencies, not how the app would do on real ones.
+- **What improved:** water coming through a ceiling is no longer sorted as "damp and mould", and a toilet that does not flush is no longer an emergency.
+- **What got worse:** a broken light on a dark staircase was "urgent" and is now "routine".
+- **What is still wrong:** that light is sorted as "electrical" instead of "shared and outdoor areas". A report with two defects is rated too low, and the model asks no question about it. It also asks nothing about a report that only says "we have a problem".
+- **The safety rule** changed nothing in either run. Alone it finds five of the eight emergencies; the other three (no heating with a seriously ill person at home, a loose roof tile, a person stuck in a lift) have no keyword to match. It is there for the day the model is wrong or does not answer.
+
+Every example of the latest run: [docs/evaluation.md](docs/evaluation.md).
 
 ## Limits
 

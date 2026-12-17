@@ -140,7 +140,8 @@ def main(argv: list[str] | None = None) -> int:
               f"{settings.ollama_model}? Nothing was written.")
         return 1
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(build_report(results, settings.ollama_model, datetime.now()), encoding="utf-8")
+    report = build_report(results, settings.ollama_model, datetime.now())
+    args.output.write_text(report, encoding="utf-8", newline="\n")  # same line endings on Windows
     for name, (hits, total) in score(results).items():
         print(f"{name}: {hits} of {total}")
     print(f"Written: {args.output}")
